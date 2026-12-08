@@ -1,26 +1,29 @@
 import React, { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../lib/platform';
+import { projectFiles } from './FilesBrowser';
 import { 
   FileCode, Folder, FolderOpen, Save, RefreshCw, Copy, Check, 
   ChevronRight, ChevronDown, FileText, Code2, Sparkles, ExternalLink
 } from 'lucide-react';
 
-export function CodeCanvas({ workspacePath, onFileSaved, initialFile = 'src/components/landing/kova/KovaFooter.tsx' }) {
+export function CodeCanvas({ workspacePath, onFileSaved, initialFile = '' }) {
   const [files, setFiles] = useState([]);
   const [selectedFile, setSelectedFile] = useState(initialFile);
   const [fileContent, setFileContent] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const [expandedFolders, setExpandedFolders] = useState({ 'src': true, 'src/components': true, 'src/components/landing': true, 'src/components/landing/kova': true, 'src/app': true });
+  const [expandedFolders, setExpandedFolders] = useState({ 'src': true, 'src/app': true });
 
   // Load directory file list
   const loadFiles = async () => {
     try {
-      const list = await invoke('list_dir_files', { dirPath: workspacePath });
+      const list = projectFiles(await invoke('list_dir_files', { dirPath: workspacePath }));
       setFiles(list);
       if (list.length > 0 && !selectedFile) {
-        setSelectedFile(list[0]);
+        // Start on a normal source file, never a secrets file such as .env.local.
+        const preferred = ['src/app/kova/page.tsx', 'src/app/page.tsx', 'src/app/layout.tsx', 'src/App.jsx', 'README.md'];
+        setSelectedFile(preferred.find((f) => list.includes(f)) || list.find((f) => !/(^|\/)\.env/.test(f) && !f.startsWith('.')) || list[0]);
       }
     } catch (e) {
       console.error('Failed to list files:', e);

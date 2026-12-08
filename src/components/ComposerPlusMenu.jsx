@@ -1,12 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { Plus, Globe, Code2, GitBranch, Upload, Sparkles, FolderArchive, Database, Sliders } from 'lucide-react'
+import { Plus, Globe, Code2, GitBranch, Upload, Sparkles, FolderArchive, Database } from 'lucide-react'
 import { IconWordPress, IconGithub, IconCode, IconPlus, IconUpload } from './Icons'
 
 export function ComposerPlusMenu({
     disabled = false,
     onOpenImportHub,
     onOpenWordPress,
-    onOpenSeedCustomize,
     onOpenDatastore,
     onUploadComputer,
 }) {
@@ -31,7 +30,6 @@ export function ComposerPlusMenu({
         else if (action === 'wp') onOpenImportHub?.('wp')
         else if (action === 'github') onOpenImportHub?.('github')
         else if (action === 'wordpress-bridge') onOpenWordPress?.()
-        else if (action === 'seed') onOpenSeedCustomize?.()
         else if (action === 'datastore') onOpenDatastore?.()
         else if (action === 'upload') onUploadComputer?.()
     }
@@ -81,18 +79,6 @@ export function ComposerPlusMenu({
                         <div>
                             <div className="font-medium">WordPress Themes & Starters</div>
                             <div className="text-[10px] text-zinc-400">Headless Blog, WooCommerce, Portfolio</div>
-                        </div>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-zinc-200 transition hover:bg-amber-500/10 hover:text-amber-300 cursor-pointer"
-                        onClick={() => handleSelect('seed')}
-                    >
-                        <Sliders className="size-4 shrink-0 text-amber-400" />
-                        <div>
-                            <div className="font-medium">Customize Starter Seed</div>
-                            <div className="text-[10px] text-zinc-400">Configure brand title & accent before build</div>
                         </div>
                     </button>
 

@@ -4,26 +4,31 @@
   "version": "1.0.0",
   "identifier": "com.kova.desktop",
   "build": {
-    "beforeDevCommand": "pnpm dev",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm build",
-    "frontendDist": "../dist"
+    "beforeDevCommand": {
+      "script": "pnpm build:web",
+      "wait": true
+    },
+    "devUrl": "http://localhost:3000",
+    "beforeBuildCommand": "pnpm build:web",
+    "frontendDist": "http://localhost:3000"
   },
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Kova AI Studio — Autonomous Website Builder",
+        "title": "Kova",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
         "minHeight": 680,
         "center": true,
-        "visible": true
+        "visible": true,
+        "url": "http://localhost:3000"
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http: https:; connect-src 'self' ipc: http://ipc.localhost http: https:; frame-src 'self' http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http: https:; connect-src 'self' ipc: http://ipc.localhost ws://localhost:1420 ws://127.0.0.1:1420 http: https:; frame-src 'self' http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'"
     }
   },
   "bundle": {

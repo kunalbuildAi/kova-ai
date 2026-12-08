@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../lib/platform';
 import { Terminal, Play, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export function TerminalDrawer({ workspacePath }) {
@@ -93,7 +93,7 @@ export function TerminalDrawer({ workspacePath }) {
         <span className="term-pill" onClick={() => runCommand('npm run build')}>npm run build</span>
         <span className="term-pill" onClick={() => runCommand('git status')}>git status</span>
         <span className="term-pill" onClick={() => runCommand('node -v; pnpm -v')}>versions</span>
-        <span className="term-pill" onClick={() => runCommand('Get-ChildItem src/components/landing/kova')}>list kova components</span>
+        <span className="term-pill" onClick={() => runCommand('Get-ChildItem src/kova/components')}>list kova components</span>
       </div>
     </div>
   );

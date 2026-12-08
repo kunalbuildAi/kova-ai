@@ -1,77 +1,42 @@
 import React, { useState } from 'react';
+import { invoke } from '../lib/platform';
+import { buildProjectRecord } from '../lib/projectStore';
 import { 
   Folder, Plus, GitBranch, ExternalLink, Check, Trash2, 
   Sparkles, Layers, Clock, Laptop, ArrowRight, X
 } from 'lucide-react';
 
-export const DEFAULT_PROJECTS = [
-  {
-    id: 'kova-main',
-    name: 'Kova AI Flagship Landing',
-    path: 'c:\\Users\\ks209\\Desktop\\wordpress ai\\frontend',
-    framework: 'Next.js 15 (App Router)',
-    archetype: 'Obsidian High-Tech',
-    accentColor: '#10b981',
-    lastModified: 'Just now',
-    componentsCount: 14,
-    active: true
-  },
-  {
-    id: 'artisan-store',
-    name: 'Kova Reserve • Ceremonial Matcha',
-    path: 'c:\\Users\\ks209\\Desktop\\wordpress ai\\frontend\\store',
-    framework: 'Next.js 15 + Headless WP',
-    archetype: 'Luxury Editorial',
-    accentColor: '#d4af37',
-    lastModified: '2 days ago',
-    componentsCount: 9,
-    active: false
-  },
-  {
-    id: 'saas-minimal',
-    name: 'Atlas Vector Cloud Platform',
-    path: 'c:\\Users\\ks209\\Desktop\\wordpress ai\\frontend\\designer',
-    framework: 'Next.js 15 + Tailwind CSS',
-    archetype: 'Minimalist SaaS',
-    accentColor: '#06b6d4',
-    lastModified: '3 days ago',
-    componentsCount: 11,
-    active: false
-  }
-];
-
-export function ProjectsManagerModal({ currentPath, onSelectProject, onClose }) {
-  const [projects, setProjects] = useState(DEFAULT_PROJECTS);
+export function ProjectsManagerModal({ currentPath, projects = [], onProjectsChange, onSelectProject, onClose }) {
+  // Pass updates straight to the app's current list, so functional updates see the latest state.
+  const setProjects = (next) => onProjectsChange?.(next);
   const [newProjectName, setNewProjectName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('obsidian-saas');
   const [showNewForm, setShowNewForm] = useState(false);
   const [githubUrl, setGithubUrl] = useState('');
+  const [createError, setCreateError] = useState('');
 
   const handleActivate = (proj) => {
     setProjects(prev => prev.map(p => ({ ...p, active: p.id === proj.id })));
     if (onSelectProject) {
-      onSelectProject(proj.path);
+      onSelectProject(proj.path, proj.name);
     }
     onClose();
   };
 
-  const handleCreateProject = () => {
-    if (!newProjectName.trim()) return;
-    const newProj = {
-      id: `proj-${Date.now()}`,
-      name: newProjectName.trim(),
-      path: currentPath,
-      framework: 'Next.js 15 (App Router)',
-      archetype: selectedTemplate === 'luxury' ? 'Luxury Editorial' : 'Obsidian High-Tech',
-      accentColor: selectedTemplate === 'luxury' ? '#d4af37' : '#10b981',
-      lastModified: 'Just now',
-      componentsCount: 6,
-      active: true
-    };
-    setProjects([newProj, ...projects]);
-    setNewProjectName('');
-    setShowNewForm(false);
-    handleActivate(newProj);
+  const handleCreateProject = async () => {
+    const title = newProjectName.trim();
+    if (!title) return;
+    setCreateError('');
+    try {
+      const path = await invoke('create_project', { name: title });
+      const newProj = buildProjectRecord(title, path, selectedTemplate);
+      setProjects((prev) => [newProj, ...prev]);
+      setNewProjectName('');
+      setShowNewForm(false);
+      handleActivate(newProj);
+    } catch (err) {
+      setCreateError(String(err));
+    }
   };
 
   return (
@@ -149,6 +114,7 @@ export function ProjectsManagerModal({ currentPath, onSelectProject, onClose }) 
               >
                 Create Workspace & Switch
               </button>
+              {createError && <p style={{ marginTop: '8px', fontSize: '11px', color: '#f87171' }}>{createError}</p>}
             </div>
           )}
 

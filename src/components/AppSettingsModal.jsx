@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Settings, X, Globe, Save, Keyboard, Shield, Cpu, RefreshCw, CheckCircle2 } from 'lucide-react'
+import { Settings, X, Globe, Save, Keyboard, Shield, Cpu, RefreshCw, CheckCircle2, KeyRound } from 'lucide-react'
 import { LAB_BTN_PRIMARY, LAB_BTN_OUTLINE } from '../lib/labConstants'
 
 function LabSwitch({ checked, onChange, label }) {
@@ -39,6 +39,8 @@ export function AppSettingsModal({
     open = false,
     onClose = () => {},
     onConfigureWordPress = null,
+    onOpenModels = null,
+    onResizeWindow = null,
 }) {
     const [autoSave, setAutoSave] = useState(() => localStorage.getItem('kova_auto_save') !== 'false')
     const [showShortcuts, setShowShortcuts] = useState(true)
@@ -100,6 +102,17 @@ export function AppSettingsModal({
                     </SettingsRow>
 
                     <SettingsRow
+                        title="Window size"
+                        description="Resize the app window to fit your screen or a fixed size."
+                    >
+                        <div className="flex flex-wrap justify-end gap-2">
+                            <button type="button" className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white" onClick={() => onResizeWindow?.(window.screen.availWidth, window.screen.availHeight)}>Fit screen</button>
+                            <button type="button" className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white" onClick={() => onResizeWindow?.(1280, 800)}>1280×800</button>
+                            <button type="button" className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 hover:text-white" onClick={() => onResizeWindow?.(1440, 900)}>1440×900</button>
+                        </div>
+                    </SettingsRow>
+
+                    <SettingsRow
                         title="WordPress Core Connection"
                         description="Configure headless WordPress endpoint for live posts and WooCommerce sync."
                     >
@@ -117,12 +130,16 @@ export function AppSettingsModal({
                     </SettingsRow>
 
                     <SettingsRow
-                        title="Local AI Engines"
-                        description="LM Studio (127.0.0.1:1234) and Ollama (127.0.0.1:11434) zero-token cost inference."
+                        title="Models & API keys"
+                        description="Add the free API key for OpenCode, OpenRouter, Groq or Gemini, and load local models (Ollama or LM Studio). Keys stay on this computer."
                     >
-                        <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-                            Ready
-                        </span>
+                        <button
+                            type="button"
+                            onClick={() => onOpenModels?.()}
+                            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400"
+                        >
+                            <KeyRound className="size-3.5" /> Open Models &amp; keys
+                        </button>
                     </SettingsRow>
 
                     <div className="py-4">

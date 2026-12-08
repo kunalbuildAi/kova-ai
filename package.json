@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:web": "vite build --outDir ../frontend/public/studio --emptyOutDir --base /studio/"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

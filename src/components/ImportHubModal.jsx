@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from '../lib/platform'
+
+// Path to a file inside the project's frontend folder, resolved on this machine
+const frontendFile = async (rel) => {
+  const root = await invoke('project_root');
+  return `${root}\\frontend\\${rel}`;
+};
 import { Globe, Code2, GitBranch, X, Check, Loader2, Sparkles, AlertCircle, UploadCloud, FileCheck, ArrowRight, ExternalLink } from 'lucide-react'
 
 const STARTER_THEMES = [
@@ -157,11 +163,11 @@ export default function StarterPage() {
             }
 
             await invoke('write_file_content', {
-                path: 'c:\\Users\\ks209\\Desktop\\wordpress ai\\frontend\\src\\app\\page.tsx',
+                filePath: await frontendFile('src\\app\\imported\\page.tsx'),
                 content: componentCode
             })
 
-            setStatus({ ok: true, message: `Mounted ${selectedTheme} into live Next.js preview!` })
+            setStatus({ ok: true, message: `Mounted ${selectedTheme}. Open /imported in the preview to see it.` })
             setTimeout(() => {
                 onImportSuccess?.()
                 onClose()
@@ -205,11 +211,11 @@ export default function ImportedTemplate() {
 }
 `
             await invoke('write_file_content', {
-                path: 'c:\\Users\\ks209\\Desktop\\wordpress ai\\frontend\\src\\app\\page.tsx',
+                filePath: await frontendFile('src\\app\\imported\\page.tsx'),
                 content: reactPageCode
             })
 
-            setStatus({ ok: true, message: 'HTML template successfully mounted into live Next.js preview!' })
+            setStatus({ ok: true, message: 'HTML template mounted. Open /imported in the preview to see it.' })
             setTimeout(() => {
                 onImportSuccess?.()
                 onClose()

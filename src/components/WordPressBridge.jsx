@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../lib/platform';
 import { Database, RefreshCw, CheckCircle2, AlertCircle, ExternalLink, Send, ArrowRight } from 'lucide-react';
 
 export function WordPressBridge() {

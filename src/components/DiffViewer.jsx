@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from '../lib/platform';
 import { GitCompare, RefreshCw, FileCode, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export function DiffViewer({ workspacePath, recentFiles = [] }) {
@@ -9,8 +9,7 @@ export function DiffViewer({ workspacePath, recentFiles = [] }) {
   const fetchDiff = async () => {
     setIsLoading(true);
     try {
-      const output = await invoke('execute_command', {
-        cmd: 'git diff HEAD',
+      const output = await invoke('git_diff_head', {
         cwd: workspacePath
       });
       setGitDiff(output || 'No uncommitted changes detected. Working tree is clean.');

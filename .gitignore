@@ -26,3 +26,9 @@ target/
 *.njsproj
 *.sln
 *.sw?
+
+# Added safety exclusions
+.env
+.env.*
+node_modules/
+dist/

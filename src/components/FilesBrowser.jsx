@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke } from '../lib/platform'
 import { Folder, FolderOpen, FileCode, FileText, File, Plus, RefreshCw, ChevronRight, ChevronDown } from 'lucide-react'
+
+/** Files worth showing in a project tree: source and config, not build output. */
+export function projectFiles(list) {
+    return (Array.isArray(list) ? list : [])
+        .filter((f) => !/^(public\/studio|\.kova|\.turbo|coverage)\//.test(f) && !/(^|\/)(pnpm-lock\.yaml|package-lock\.json|tsconfig\.tsbuildinfo)$/.test(f))
+        .slice(0, 500)
+}
 
 function getFileIcon(fileName) {
     if (fileName.endsWith('.tsx') || fileName.endsWith('.jsx')) return <FileCode className="size-3.5 text-sky-400 shrink-0" />
@@ -17,18 +24,21 @@ export function FilesBrowser({
     onSelectFile = () => {},
     onNewFile = () => {}
 }) {
-    const [fileList, setFileList] = useState([
-        'src/app/page.tsx',
-        'src/app/layout.tsx',
-        'src/components/landing/kova/KovaHero.tsx',
-        'src/components/landing/kova/KovaNav.tsx',
-        'src/components/landing/kova/KovaFeatures.tsx',
-        'src/components/landing/kova/KovaPricing.tsx',
-        'src/components/landing/kova/KovaFaq.tsx',
-        'src/components/landing/kova/KovaFooter.tsx',
-        'package.json'
-    ])
-    const [openFolders, setOpenFolders] = useState({ 'src': true, 'src/app': true, 'src/components': true, 'src/components/landing': true, 'src/components/landing/kova': true })
+    // The open project's real files (built output and installed packages are left out).
+    const [fileList, setFileList] = useState([])
+    useEffect(() => {
+        if (!workspacePath) return
+        let cancelled = false
+        invoke('list_dir_files', { dirPath: workspacePath })
+            .then((list) => {
+                if (!cancelled) setFileList(projectFiles(list))
+            })
+            .catch(() => {
+                if (!cancelled) setFileList([])
+            })
+        return () => { cancelled = true }
+    }, [workspacePath])
+    const [openFolders, setOpenFolders] = useState({ 'src': true, 'src/app': true })
 
     const toggleFolder = (folder) => {
         setOpenFolders(prev => ({ ...prev, [folder]: !prev[folder] }))
